@@ -13,7 +13,6 @@
         :root {
             --primary: #007aff;
             --success: #34c759;
-            --warning: #ffcc00; /* Angepasst für die Tipp-Markierung */
             --warning-dark: #e6b800;
             --error: #ff3b30;
             --bg-color: #f5f5f7;
@@ -34,7 +33,6 @@
             overflow: hidden;
         }
 
-        /* Header Bereich */
         header {
             text-align: center;
             padding: 10px 20px;
@@ -53,7 +51,6 @@
             overflow: hidden;
         }
 
-        /* Startbildschirm */
         #start-screen {
             display: flex;
             flex-direction: column;
@@ -85,7 +82,6 @@
             transform: translateY(-2px);
         }
 
-        /* Spielbildschirm Controls */
         #game-screen { 
             display: none; 
             flex-direction: column;
@@ -98,6 +94,7 @@
             padding: 10px 20px;
             background: var(--bg-color);
             gap: 10px;
+            flex-wrap: wrap;
         }
 
         .action-btn {
@@ -115,12 +112,11 @@
         
         .action-btn.secondary {
             background-color: #8e8e93;
-            display: block; 
+            display: inline-block; 
         }
 
         .action-btn:hover { opacity: 0.8; }
 
-        /* Split-Layout */
         .game-layout {
             display: flex;
             flex-grow: 1;
@@ -136,7 +132,7 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.05);
             overflow-y: auto;
             padding: 20px;
-            scroll-behavior: smooth; /* Sanftes Scrollen beim Tipp */
+            scroll-behavior: smooth;
         }
 
         table {
@@ -179,7 +175,6 @@
             border-color: var(--primary);
         }
 
-        /* Tipp Hervorhebung */
         .hint-highlight {
             border-color: var(--warning-dark) !important;
             background-color: #fffde6 !important;
@@ -250,7 +245,6 @@
             margin: 0;
         }
 
-        /* Responsives Design */
         @media (max-width: 950px) {
             body { overflow: auto; }
             .game-layout {
@@ -287,7 +281,6 @@
         <p style="font-size: 1.1rem; text-align: center; color: var(--text-muted); margin-bottom: 30px;">
             Wähle eine Tabelle aus, um zu beginnen.
         </p>
-
         <button class="group-btn" onclick="startGame('A')">Gruppe A: Soziale Organisation</button>
         <button class="group-btn" onclick="startGame('B')">Gruppe B: Kommunikation & Rituale</button>
         <button class="group-btn" onclick="startGame('C')">Gruppe C: Strategien & Raum</button>
@@ -296,10 +289,12 @@
 
     <div id="game-screen">
         <div class="controls">
-            <button class="action-btn secondary" onclick="showStartScreen()">Zurück</button>
+            <div style="display: flex; gap: 10px;">
+                <button class="action-btn secondary" onclick="showStartScreen()">Zurück</button>
+                <button class="action-btn secondary" onclick="resetTable()" id="btn-reset" style="background-color: #ff3b30; color: white;">Tabelle zurücksetzen</button>
+            </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
                 <button class="action-btn" id="btn-hint" onclick="giveHint()" style="background-color: var(--warning-dark); color: #fff;">💡 Tipp geben</button>
-                
                 <button class="action-btn" id="btn-pdf" onclick="exportPDF()" style="background-color: var(--success);">Lösung als PDF</button>
                 <button class="action-btn" id="btn-next" onclick="nextGroup()">Nächste Tabelle</button>
             </div>
@@ -332,71 +327,20 @@
 </div>
 
 <script>
-    // DATENSTRUKTUR (mit Arrays für mehrere Punkte pro Zelle)
     const data = {
         "A": {
             title: "Gruppe A: Soziale Organisation",
             rows: [
-                { 
-                    verhalten: "Bildung stabiler Rotten", 
-                    beschreibung: ["Weibchen, Nachkommen und Ferkel bilden feste Gruppen von 20–30 Tieren."], 
-                    funktion: ["Schutz der Gemeinschaft", "Soziale Sicherheit und Ruhe"], 
-                    anspruch: ["Ausreichend großer Lebensraum", "Konstante Gruppenzusammensetzung", "Natürliche, gemischte Altersstruktur"] 
-                },
-                { 
-                    verhalten: "Führung durch „funktionale Autorität“", 
-                    beschreibung: ["Die erfahrenste Bache gibt Anstöße für Ruhephasen und bestimmt Wanderrouten/Nestplätze."], 
-                    funktion: ["Sicherheit durch Lebenserfahrung", "Vermeidung von Fehlentscheidungen der Gruppe"], 
-                    anspruch: ["Vorhandensein älterer, erfahrener Leittiere", "Eine Umwelt, in der Routen und Plätze frei gewählt werden können"] 
-                },
-                { 
-                    verhalten: "Einhaltung einer stabilen Hierarchie", 
-                    beschreibung: ["Die Rangordnung unter den Weibchen bleibt über lange Zeit gleich."], 
-                    funktion: ["Vermeidung von kräftezehrenden und gefährlichen Kämpfen"], 
-                    anspruch: ["Stabile soziale Gruppe", "Ausreichend Platz, damit rangniedere Tiere ausweichen können"] 
-                },
-                { 
-                    verhalten: "Lebenswege der Eber", 
-                    beschreibung: ["Junge Männchen verlassen die Rotte mit 10–18 Monaten und leben solitär."], 
-                    funktion: ["Vermeidung von Inzucht", "Spezialisierung auf die Fortpflanzung"], 
-                    anspruch: ["Weitläufiges Gelände zum Abwandern", "Gebiete, in denen Einzelgänger ungestört leben können"] 
-                },
-                { 
-                    verhalten: "Sinneserkennung", 
-                    beschreibung: ["Kombination von Geruch, Stimme und Aussehen zur Identifizierung."], 
-                    funktion: ["Wissen über Identität, Gesundheit und Hormone des Gegenübers"], 
-                    anspruch: ["Möglichkeit für direkten physischen Kontakt", "Akustisch ungestörte Umgebung", "Überschaubare Gruppengröße"] 
-                },
-                { 
-                    verhalten: "Langzeit-Informationsspeicherung", 
-                    beschreibung: ["Speichern von Wissen über Artgenossen und komplexe Umgebungen über lange Zeiträume."], 
-                    funktion: ["Bewältigung anspruchsvoller sozialer Gefüge und Navigation im Raum"], 
-                    anspruch: ["Eine abwechslungsreiche, geistig anregende Umgebung (Strukturen, Verstecke, Objekte)"] 
-                },
-                { 
-                    verhalten: "„Freundschaften“", 
-                    beschreibung: ["Gezielte Auswahl von bestimmten Partnern für engen Körperkontakt beim Schlafen."], 
-                    funktion: ["Festigung positiver Bindungen basierend auf Sympathie und Vertrauen"], 
-                    anspruch: ["Freie Partnerwahl", "Ausreichend zusammenhängende Liegefläche für gemeinsames Ruhen"] 
-                },
-                { 
-                    verhalten: "Soziale Rollen", 
-                    beschreibung: ["Bildung von Netzwerken mit Knotenpunkten („Hubs“) und Tieren am Rand."], 
-                    funktion: ["Stärkung des Zusammenhalts", "Möglichkeit zur räumlichen Distanzierung"], 
-                    anspruch: ["Großes Platzangebot, das eine Aufteilung in Zentrum und Randbereich zulässt"] 
-                },
-                { 
-                    verhalten: "Emotionale Ansteckung", 
-                    beschreibung: ["Schweine reagieren extrem empfindlich auf Stress, Panik oder Schmerz ihrer Artgenossen."], 
-                    funktion: ["Lebensrettend: Schnelle Fluchtreaktion der gesamten Gruppe auf Gefahren"], 
-                    anspruch: ["Stressarme Grundumgebung", "Genügend Raum für eine gemeinsame Fluchtbewegung"] 
-                },
-                { 
-                    verhalten: "Stressabbau durch Freunde", 
-                    beschreibung: ["Die bloße Anwesenheit vertrauter Partner mindert die körperlichen Folgen negativer Erlebnisse."], 
-                    funktion: ["„Soziale Pufferung“ zum Schutz der Gesundheit und des Immunsystems"], 
-                    anspruch: ["Dauerhafter Verbleib im gewohnten Familienverband oder bei vertrauten Partnern"] 
-                }
+                { verhalten: "Bildung stabiler Rotten", beschreibung: ["Weibchen, Nachkommen und Ferkel bilden feste Gruppen von 20–30 Tieren."], funktion: ["Schutz der Gemeinschaft", "Soziale Sicherheit und Ruhe"], anspruch: ["Ausreichend großer Lebensraum", "Konstante Gruppenzusammensetzung", "Natürliche, gemischte Altersstruktur"] },
+                { verhalten: "Führung durch „funktionale Autorität“", beschreibung: ["Die erfahrenste Bache gibt Anstöße für Ruhephasen und bestimmt Wanderrouten/Nestplätze."], funktion: ["Sicherheit durch Lebenserfahrung", "Vermeidung von Fehlentscheidungen der Gruppe"], anspruch: ["Vorhandensein älterer, erfahrener Leittiere", "Eine Umwelt, in der Routen und Plätze frei gewählt werden können"] },
+                { verhalten: "Einhaltung einer stabilen Hierarchie", beschreibung: ["Die Rangordnung unter den Weibchen bleibt über lange Zeit gleich."], funktion: ["Vermeidung von kräftezehrenden und gefährlichen Kämpfen"], anspruch: ["Stabile soziale Gruppe", "Ausreichend Platz, damit rangniedere Tiere ausweichen können"] },
+                { verhalten: "Lebenswege der Eber", beschreibung: ["Junge Männchen verlassen die Rotte mit 10–18 Monaten und leben solitär."], funktion: ["Vermeidung von Inzucht", "Spezialisierung auf die Fortpflanzung"], anspruch: ["Weitläufiges Gelände zum Abwandern", "Gebiete, in denen Einzelgänger ungestört leben können"] },
+                { verhalten: "Sinneserkennung", beschreibung: ["Kombination von Geruch, Stimme und Aussehen zur Identifizierung."], funktion: ["Wissen über Identität, Gesundheit und Hormone des Gegenübers"], anspruch: ["Möglichkeit für direkten physischen Kontakt", "Akustisch ungestörte Umgebung", "Überschaubare Gruppengröße"] },
+                { verhalten: "Langzeit-Informationsspeicherung", beschreibung: ["Speichern von Wissen über Artgenossen und komplexe Umgebungen über lange Zeiträume."], funktion: ["Bewältigung anspruchsvoller sozialer Gefüge und Navigation im Raum"], anspruch: ["Eine abwechslungsreiche, geistig anregende Umgebung (Strukturen, Verstecke, Objekte)"] },
+                { verhalten: "„Freundschaften“", beschreibung: ["Gezielte Auswahl von bestimmten Partnern für engen Körperkontakt beim Schlafen."], funktion: ["Festigung positiver Bindungen basierend auf Sympathie und Vertrauen"], anspruch: ["Freie Partnerwahl", "Ausreichend zusammenhängende Liegefläche für gemeinsames Ruhen"] },
+                { verhalten: "Soziale Rollen", beschreibung: ["Bildung von Netzwerken mit Knotenpunkten („Hubs“) und Tieren am Rand."], funktion: ["Stärkung des Zusammenhalts", "Möglichkeit zur räumlichen Distanzierung"], anspruch: ["Großes Platzangebot, das eine Aufteilung in Zentrum und Randbereich zulässt"] },
+                { verhalten: "Emotionale Ansteckung", beschreibung: ["Schweine reagieren extrem empfindlich auf Stress, Panik oder Schmerz ihrer Artgenossen."], funktion: ["Lebensrettend: Schnelle Fluchtreaktion der gesamten Gruppe auf Gefahren"], anspruch: ["Stressarme Grundumgebung", "Genügend Raum für eine gemeinsame Fluchtbewegung"] },
+                { verhalten: "Stressabbau durch Freunde", beschreibung: ["Die bloße Anwesenheit vertrauter Partner mindert die körperlichen Folgen negativer Erlebnisse."], funktion: ["„Soziale Pufferung“ zum Schutz der Gesundheit und des Immunsystems"], anspruch: ["Dauerhafter Verbleib im gewohnten Familienverband oder bei vertrauten Partnern"] }
             ]
         },
         "B": {
@@ -486,7 +430,7 @@
         
         document.getElementById('btn-pdf').style.display = 'none';
         document.getElementById('btn-next').style.display = 'none';
-        document.getElementById('btn-hint').style.display = 'inline-block'; // Tipp Button immer zeigen zu Beginn
+        document.getElementById('btn-hint').style.display = 'inline-block'; 
 
         const tbody = document.getElementById('table-body');
         const cardPool = document.getElementById('card-pool');
@@ -499,10 +443,9 @@
 
         groupData.rows.forEach((row, index) => {
             const tr = document.createElement('tr');
-            
             let tdVerhalten = `<td><strong>${row.verhalten}</strong></td>`;
-            
             let tdBeschreibung = '';
+            
             if (index === 0) {
                 tdBeschreibung = `<td style="background-color: #eaffea;">${row.beschreibung.join('<br><br>')}</td>`;
             } else {
@@ -526,48 +469,82 @@
             div.ondragstart = dragStart;
             cardPool.appendChild(div);
         });
+
+        // NACH DEM AUFBAU: Automatisch gespeicherten Fortschritt laden
+        loadProgress();
     }
 
-    // NEU: Tipp-Funktion für Schüler
-    function giveHint() {
-        clearHints(); // Zuerst alte Tipps löschen
+    // --- NEU: Speichern und Laden ---
+    function saveProgress() {
+        const slots = document.querySelectorAll('.slot');
+        let progress = {};
+        slots.forEach(slot => {
+            if (slot.children.length > 0) {
+                progress[slot.id] = slot.children[0].id;
+            }
+        });
+        localStorage.setItem('wildschweine_progress_' + currentGroup, JSON.stringify(progress));
+    }
 
-        // Alle Slots finden und den chronologisch ersten suchen, der leer ist
+    function loadProgress() {
+        const saved = localStorage.getItem('wildschweine_progress_' + currentGroup);
+        if (saved) {
+            const progress = JSON.parse(saved);
+            for (let slotId in progress) {
+                const cardId = progress[slotId];
+                const slot = document.getElementById(slotId);
+                const card = document.getElementById(cardId);
+                
+                if (slot && card) {
+                    slot.appendChild(card);
+                    card.draggable = false;
+                    card.classList.add('correct');
+                    slot.style.border = 'none';
+                    slot.style.padding = '0';
+                    filledSlots++;
+                }
+            }
+            checkWinCondition();
+        }
+    }
+
+    function resetTable() {
+        if(confirm("Möchtest du diese Tabelle wirklich löschen und von vorne beginnen?")) {
+            localStorage.removeItem('wildschweine_progress_' + currentGroup);
+            startGame(currentGroup);
+        }
+    }
+    // --------------------------------
+
+    function giveHint() {
+        clearHints();
         const allSlots = Array.from(document.querySelectorAll('.slot'));
         const firstEmptySlot = allSlots.find(slot => slot.children.length === 0);
         
-        if (!firstEmptySlot) return; // Nichts mehr zu tun
+        if (!firstEmptySlot) return;
 
-        // Slot markieren und zu ihm hinscrollen
         firstEmptySlot.classList.add('hint-highlight');
         firstEmptySlot.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-        // Welche Karte gehört da rein?
         const expectedCardId = firstEmptySlot.getAttribute('data-match');
         const correctCard = document.getElementById(expectedCardId);
-
-        // Welche anderen Karten sind noch im Pool (also falsch für diesen Slot)?
         const allAvailableCards = Array.from(document.querySelectorAll('#card-pool .card'));
         const incorrectCards = allAvailableCards.filter(card => card.id !== expectedCardId);
 
-        // Mischen und bis zu 2 falsche Karten auswählen
         const shuffledIncorrect = shuffle(incorrectCards);
         let hintCards = [correctCard];
         
         if (shuffledIncorrect.length > 0) hintCards.push(shuffledIncorrect[0]);
         if (shuffledIncorrect.length > 1) hintCards.push(shuffledIncorrect[1]);
 
-        // Die maximal 3 ausgewählten Kärtchen im Pool markieren
         hintCards.forEach(card => {
             if(card) {
                 card.classList.add('hint-highlight');
-                // Auf mobilen Geräten eventuell den Pool scrollen
                 card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); 
             }
         });
     }
 
-    // Hilfsfunktion: Setzt alle Tipp-Markierungen zurück
     function clearHints() {
         document.querySelectorAll('.hint-highlight').forEach(el => {
             el.classList.remove('hint-highlight');
@@ -598,7 +575,6 @@
         
         if (!targetSlot.classList.contains('slot')) { targetSlot = targetSlot.closest('.slot'); }
         
-        // Immer Markierungen löschen, wenn etwas fallengelassen wird
         clearHints();
 
         if (targetSlot && targetSlot.children.length === 0) {
@@ -615,6 +591,10 @@
                 targetSlot.style.padding = '0';
                 
                 filledSlots++;
+                
+                // NEU: Nach erfolgreichem Ablegen immer speichern!
+                saveProgress();
+
                 checkWinCondition();
             } else {
                 targetSlot.classList.add('flash-error');
@@ -626,7 +606,7 @@
     function checkWinCondition() {
         if (filledSlots === totalSlots) {
             document.getElementById('btn-pdf').style.display = 'inline-block';
-            document.getElementById('btn-hint').style.display = 'none'; // Tipp ausblenden, wenn fertig
+            document.getElementById('btn-hint').style.display = 'none'; 
             if (currentGroup !== 'D') { document.getElementById('btn-next').style.display = 'inline-block'; }
         }
     }
